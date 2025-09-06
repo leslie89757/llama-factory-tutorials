@@ -1,0 +1,75 @@
+### Qwen 模型 LoRA 微调配置文件
+### 适用于中文对话场景的监督微调
+### 作者: leslie (leslie89757@126.com)
+
+# 基础设置
+stage: sft
+do_train: true
+finetuning_type: lora
+use_fast_tokenizer: true
+flash_attn: auto
+
+# 模型配置
+# 使用 ModelScope 下载的 Qwen 模型
+model_name_or_path: qwen/Qwen-7B-Chat
+template: qwen
+
+# LoRA 参数
+lora_target: all
+lora_rank: 8
+lora_alpha: 16
+lora_dropout: 0.1
+loraplus_lr_ratio: 16.0
+
+# 数据配置
+dataset: alpaca_gpt4_zh
+dataset_dir: data
+cutoff_len: 2048
+max_samples: 1000
+overwrite_cache: true
+preprocessing_num_workers: 16
+
+# 训练超参数
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 4
+lr_scheduler_type: cosine
+learning_rate: 5.0e-5
+num_train_epochs: 3.0
+max_grad_norm: 1.0
+warmup_ratio: 0.1
+weight_decay: 0.1
+
+# 优化器设置
+optim: adamw_torch
+adam_beta1: 0.9
+adam_beta2: 0.999
+adam_epsilon: 1e-8
+
+# 精度和性能
+bf16: true
+tf32: true
+dataloader_pin_memory: true
+dataloader_num_workers: 8
+remove_unused_columns: false
+
+# 保存和日志
+output_dir: ./saves/qwen-7b-lora-sft
+logging_steps: 10
+save_steps: 500
+save_total_limit: 2
+save_only_model: true
+
+# 评估设置
+eval_strategy: steps
+eval_steps: 250
+per_device_eval_batch_size: 1
+evaluation_strategy: steps
+load_best_model_at_end: true
+metric_for_best_model: eval_loss
+greater_is_better: false
+
+# 其他设置
+ddp_timeout: 180000000
+report_to: none
+run_name: qwen_lora_sft
+seed: 42
